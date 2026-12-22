@@ -12,7 +12,7 @@ The token must be fine-grained, scoped only to Obsidian-WorkLab-Private, and gra
 
 ## Public output policy
 
-The A-H runner captures detailed output in ephemeral runner storage. The workflow does not upload it as an artifact. The summary contains only candidate SHA, stage statuses and aggregate test count. No raw command output, security findings, private source paths or private artifacts should be printed.
+The A-H runner captures detailed output in ephemeral runner storage. The workflow does not upload it as an artifact. The summary contains only candidate SHA and stage statuses. No raw command output, security findings, private source paths or private artifacts should be printed.
 
 ## Operator steps
 
