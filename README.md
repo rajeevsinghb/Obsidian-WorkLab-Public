@@ -1,2 +1,33 @@
-# Obsidian-WorkLab-Public
-Public reusable execution workflows and automation engine for the Obsidian WorkLab ecosystem.
+# Obsidian WorkLab — Public Runner
+
+Public repository for generic WorkLab automation and GitHub-hosted execution. Project source, private inputs, full test logs and acceptance evidence remain in the private workspace: https://github.com/rajeevsinghb/Obsidian-WorkLab-Private
+
+## Why WorkLab exists
+
+The private Obsidian vault has a limited free-account GitHub Actions allowance. WorkLab separates reusable execution from private project content so supported jobs can run from this public repository under GitHub's public-repository runner policy.
+
+## Current workflow
+
+**WorkLab UASDS A-H Acceptance** is manually dispatched and requires the full 40-character SHA of a commit in the private workspace. It checks out that exact commit using a read-only deploy key, runs the ordered UASDS A-H acceptance runner, and prints only a sanitized stage summary.
+
+## One-time private-source access
+
+1. Generate a dedicated Ed25519 SSH deploy key.
+2. Add its public key to Obsidian-WorkLab-Private as a **read-only** deploy key.
+3. Add the matching private key to this repository's Actions secrets as WORKLAB_PRIVATE_READ_KEY.
+4. Never use a personal token with write access; never commit or disclose the private key.
+
+See docs/SECURITY-AND-EXECUTION.md.
+
+## Privacy rules
+
+- No private source or user data is committed here.
+- No pull_request_target, automatic fork execution, or automatic private checkout.
+- No private write-back credential is available to this public workflow.
+- Detailed logs, source paths, security findings and artifacts are not published.
+- Only manually dispatched workflows may access the private repository.
+- Review public workflow changes before execution; the runner executes code from the pinned private commit.
+
+## Cost caveat
+
+GitHub's public-repository hosted-runner policy is subject to GitHub terms, availability and policy changes. The job is dispatched from this public repository because the caller repository determines Actions billing. A reusable workflow called by the private repository would not move its minutes to the public repository.
