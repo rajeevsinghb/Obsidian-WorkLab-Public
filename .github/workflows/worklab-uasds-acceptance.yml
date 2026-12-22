@@ -44,7 +44,7 @@ jobs:
           repository: rajeevsinghb/Obsidian-WorkLab-Private
           ref: ${{ inputs.candidate_sha }}
           path: private-workspace
-          ssh-key: ${{ secrets.WORKLAB_PRIVATE_READ_KEY }}
+          token: ${{ secrets.WORKLAB_PRIVATE_READ_TOKEN }}
           persist-credentials: false
           fetch-depth: 1
 
