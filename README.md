@@ -8,14 +8,15 @@ The private Obsidian vault has a limited free-account GitHub Actions allowance. 
 
 ## Current workflow
 
-**WorkLab UASDS A-H Acceptance** is manually dispatched and requires the full 40-character SHA of a commit in the private workspace. It checks out that exact commit using a read-only deploy key, runs the ordered UASDS A-H acceptance runner, and prints only a sanitized stage summary.
+**WorkLab UASDS A-H Acceptance** is manually dispatched and requires the full 40-character SHA of a commit in the private workspace. It checks out that exact commit using a fine-grained read-only token, runs the ordered UASDS A-H acceptance runner, and prints only a sanitized stage summary.
 
 ## One-time private-source access
 
-1. Generate a dedicated Ed25519 SSH deploy key.
-2. Add its public key to Obsidian-WorkLab-Private as a **read-only** deploy key.
-3. Add the matching private key to this repository's Actions secrets as WORKLAB_PRIVATE_READ_KEY.
-4. Never use a personal token with write access; never commit or disclose the private key.
+1. Create a fine-grained personal access token scoped only to Obsidian-WorkLab-Private.
+2. Grant **Contents: Read-only** and no other repository permissions.
+3. Add it to this repository's Actions secrets as WORKLAB_PRIVATE_READ_TOKEN.
+4. The checkout step uses persist-credentials=false; the token is not retained in the checked-out repository's Git config.
+5. Never use a classic PAT or a token with write permissions.
 
 See docs/SECURITY-AND-EXECUTION.md.
 
