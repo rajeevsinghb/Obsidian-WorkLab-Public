@@ -2,13 +2,13 @@
 
 ## Trust boundary
 
-The public repository contains workflow code only. It checks out rajeevsinghb/Obsidian-WorkLab-Private at a full commit SHA using a repository-scoped read-only deploy key. The workflow is manually dispatched; it is not triggered by pushes, pull requests or forks.
+The public repository contains workflow code only. It checks out rajeevsinghb/Obsidian-WorkLab-Private at a full commit SHA using a fine-grained token scoped to this one repository with Contents: Read-only. The workflow is manually dispatched; it is not triggered by pushes, pull requests or forks.
 
 ## Required secret
 
-Actions secret name: WORKLAB_PRIVATE_READ_KEY.
+Actions secret name: WORKLAB_PRIVATE_READ_TOKEN.
 
-The matching public key must be installed as a **read-only deploy key** on the private workspace. Do not grant write access. Do not use a personal access token. Do not store either key in the repository.
+The token must be fine-grained, scoped only to Obsidian-WorkLab-Private, and grant Contents: Read-only. No write permission, organization-wide scope or unrelated repository access is needed. The checkout step sets persist-credentials=false so the token is not retained in the repository Git configuration.
 
 ## Public output policy
 
@@ -16,12 +16,13 @@ The A-H runner captures detailed output in ephemeral runner storage. The workflo
 
 ## Operator steps
 
-1. Commit and review the private candidate.
-2. Copy its full SHA.
-3. Confirm the WORKLAB_PRIVATE_READ_KEY secret is configured.
-4. Open Actions -> WorkLab UASDS A-H Acceptance -> Run workflow.
-5. Enter the exact SHA and start the run.
-6. Save the sanitized result reference in the private workspace. If detailed diagnostics are needed, reproduce them in a private environment.
+1. Create a fine-grained token with access to only Obsidian-WorkLab-Private and Contents: Read-only.
+2. Add it to this repository's Actions secrets as WORKLAB_PRIVATE_READ_TOKEN.
+3. Commit and review the private candidate.
+4. Copy its full SHA.
+5. Open Actions -> WorkLab UASDS A-H Acceptance -> Run workflow.
+6. Enter the exact SHA and start the run.
+7. Save the sanitized result reference in the private workspace. If detailed diagnostics are needed, reproduce them in a private environment.
 
 ## Explicit limitations
 
