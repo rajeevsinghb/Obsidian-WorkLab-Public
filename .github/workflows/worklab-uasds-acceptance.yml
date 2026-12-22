@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate_sha:
-        description: Full 40-character commit SHA from Obsidian-WorkLab-Private
+        description: Full lowercase 40-character commit SHA from Obsidian-WorkLab-Private
         required: true
         type: string
 
@@ -34,7 +34,7 @@ jobs:
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
         run: |
           if [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "A full 40-character commit SHA is required."
+            echo "A full lowercase 40-character commit SHA is required."
             exit 2
           fi
 
@@ -70,17 +70,62 @@ jobs:
           "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check jsonschema==4.25.1 bandit==1.8.6 pip-audit==2.9.0
 
       - name: Run ordered UASDS stages A-H
+        id: acceptance
         shell: bash
         env:
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
         run: |
           set +e
-          "$RUNNER_TEMP/worklab-venv/bin/python" private-workspace/AI/SoftwareArchitecture/acceptance/run_acceptance.py --candidate-sha "$CANDIDATE_SHA" --output-dir "$RUNNER_TEMP/worklab-private-report" > "$RUNNER_TEMP/worklab-private-run.log" 2>&1
+          env -u GITHUB_STEP_SUMMARY -u GITHUB_ENV -u GITHUB_OUTPUT -u GITHUB_PATH "$RUNNER_TEMP/worklab-venv/bin/python" private-workspace/AI/SoftwareArchitecture/acceptance/run_acceptance.py --candidate-sha "$CANDIDATE_SHA" --output-dir "$RUNNER_TEMP/worklab-private-report" > "$RUNNER_TEMP/worklab-private-run.log" 2>&1
           RESULT=$?
           set -e
-          "$RUNNER_TEMP/worklab-venv/bin/python" scripts/summarize_acceptance.py "$RUNNER_TEMP/worklab-private-report/acceptance-results.json" "$GITHUB_STEP_SUMMARY"
-          if [[ "$RESULT" -ne 0 ]]; then
-            echo "A-H acceptance failed. Detailed diagnostics were withheld from public logs."
-            exit "$RESULT"
+          echo "$RESULT" > "$RUNNER_TEMP/worklab-acceptance-exit-code"
+
+      - name: Publish sanitized stage summary only
+        id: summary
+        if: always()
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          python - "$RUNNER_TEMP/worklab-private-report/acceptance-results.json" "$GITHUB_STEP_SUMMARY" "$GITHUB_OUTPUT" "$RUNNER_TEMP/worklab-acceptance-exit-code" <<'PY'
+          import json, re, sys
+          from pathlib import Path
+          report, summary, outputs, exit_file = map(Path, sys.argv[1:])
+          status = "NO_REPORT"
+          lines = ["# WorkLab UASDS A-H Acceptance", "", f"Requested candidate SHA: {__import__('os').environ['CANDIDATE_SHA']}", ""]
+          if report.is_file():
+              data = json.loads(report.read_text(encoding="utf-8"))
+              sha = str(data.get("candidate_commit_sha", ""))
+              stages = [x for x in data.get("stages", []) if x.get("stage") in list("ABCDEFGH")]
+              if re.fullmatch(r"[0-9a-f]{40}", sha) and sha == __import__('os').environ["CANDIDATE_SHA"] and len(stages) == 8:
+                  status = str(data.get("overall_status", "UNKNOWN"))
+                  lines += [f"Overall status: {status}", "", "| Stage | Status |", "|---|---|"]
+                  lines += [f"| {x['stage']} | {x.get('status', 'UNKNOWN')} |" for x in stages]
+                  if not all(x.get("status") == "PASS" for x in stages):
+                      status = "FAIL"
+              else:
+                  status = "INVALID_REPORT"
+          else:
+              lines += ["Overall status: NO_REPORT", "", "The acceptance run did not produce a valid report."]
+          lines += ["", "Detailed command output, test counts, source paths, security findings and private artifacts are intentionally not published.", ""]
+          summary.write_text("\n".join(lines), encoding="utf-8")
+          outputs.write_text(f"status={status}\n", encoding="utf-8")
+          print(f"Sanitized acceptance status: {status}.")
+          PY
+
+      - name: Enforce acceptance result
+        if: always()
+        shell: bash
+        env:
+          SUMMARY_STATUS: ${{ steps.summary.outputs.status }}
+        run: |
+          RESULT=99
+          if [[ -f "$RUNNER_TEMP/worklab-acceptance-exit-code" ]]; then
+            RESULT="$(cat "$RUNNER_TEMP/worklab-acceptance-exit-code")"
+          fi
+          if [[ "$RESULT" != "0" || "$SUMMARY_STATUS" != "PASS_A_H_PENDING_I_J" ]]; then
+            echo "A-H acceptance failed or did not complete. Detailed diagnostics were withheld from public logs."
+            exit 1
           fi
           echo "A-H acceptance passed. Detailed diagnostics were not published."
