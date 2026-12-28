@@ -10,6 +10,14 @@ Actions secret name: WORKLAB_PRIVATE_READ_TOKEN.
 
 The token must be fine-grained, scoped only to Obsidian-WorkLab-Private, and grant Contents: Read-only. No write permission, organization-wide scope or unrelated repository access is needed. The checkout step sets persist-credentials=false so the token is not retained in the repository Git configuration.
 
+## Execution environment
+
+- Python is pinned to 3.14.4 to match the accepted candidate's recorded runtime.
+- If the exact private candidate contains a root requirements.txt, the runner installs that pinned runtime dependency set.
+- Legacy candidates without requirements.txt use the documented jsonschema==4.25.1 fallback.
+- Acceptance tooling is pinned to Bandit 1.9.2 and pip-audit 2.10.1.
+- Each run uses an isolated virtual environment on the public GitHub-hosted runner.
+
 ## Public output policy
 
 The A-H runner captures detailed output in ephemeral runner storage. The workflow does not upload it as an artifact. The summary contains only candidate SHA and stage statuses. No raw command output, security findings, private source paths or private artifacts should be printed.
