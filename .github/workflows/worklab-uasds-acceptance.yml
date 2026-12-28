@@ -114,8 +114,8 @@ jobs:
           else:
               lines += ["Overall status: NO_REPORT", "", "The acceptance run did not produce a valid report."]
           lines += ["", "Detailed command output, test counts, source paths, security findings and private artifacts are intentionally not published.", ""]
-          summary.write_text("\\n".join(lines), encoding="utf-8")
-          outputs.write_text(f"status={status}\\n", encoding="utf-8")
+          summary.write_text("\n".join(lines), encoding="utf-8")
+          outputs.write_text(f"status={status}\n", encoding="utf-8")
           print(f"Sanitized acceptance status: {status}.")
           PY
 
