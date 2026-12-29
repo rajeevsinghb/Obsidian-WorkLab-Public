@@ -67,6 +67,7 @@ jobs:
       - name: Prepare isolated Python environment
         run: |
           python -m venv "$RUNNER_TEMP/worklab-venv"
+          "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check --upgrade pip==26.3.1
           if [[ -f private-workspace/requirements.txt ]]; then
             "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check -r private-workspace/requirements.txt
           else
