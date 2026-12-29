@@ -10,6 +10,8 @@ The private Obsidian vault has a limited free-account GitHub Actions allowance. 
 
 **WorkLab UASDS A-H Acceptance** is manually dispatched and requires the full 40-character SHA of a commit in the private workspace. It checks out that exact commit using a fine-grained read-only token, runs the ordered UASDS A-H acceptance runner, and prints only a sanitized stage summary.
 
+The runner uses Python 3.14.4, installs the candidate's root requirements.txt when present, and pins Bandit 1.9.2 plus pip-audit 2.10.1. Legacy candidates without a requirements.txt use jsonschema 4.25.1 as a compatibility fallback. See docs/SECURITY-AND-EXECUTION.md.
+
 ## One-time private-source access
 
 1. Create a fine-grained personal access token scoped only to Obsidian-WorkLab-Private.
@@ -31,4 +33,4 @@ See docs/SECURITY-AND-EXECUTION.md.
 
 ## Cost caveat
 
-GitHub's public-repository hosted-runner policy is subject to GitHub terms, availability and policy changes. The job is dispatched from this public repository because the caller repository determines Actions billing. A reusable workflow called by the private repository would not move its minutes to the public repository.
+GitHub's public-repository hosted-runner policy is subject to GitHub terms, availability and policy changes. The job is dispatched from this public repository because the caller repository determines Actions billing. A reusable workflow called by the private repository would not move the private caller's minutes to the public repository.

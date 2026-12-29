@@ -59,15 +59,20 @@ jobs:
             exit 3
           fi
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.14.4
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.14.4"
 
       - name: Prepare isolated Python environment
         run: |
           python -m venv "$RUNNER_TEMP/worklab-venv"
-          "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check jsonschema==4.25.1 bandit==1.8.6 pip-audit==2.9.0
+          if [[ -f private-workspace/requirements.txt ]]; then
+            "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check -r private-workspace/requirements.txt
+          else
+            "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check jsonschema==4.25.1
+          fi
+          "$RUNNER_TEMP/worklab-venv/bin/python" -m pip install --disable-pip-version-check bandit==1.9.2 pip-audit==2.10.1
 
       - name: Run ordered UASDS stages A-H
         id: acceptance
