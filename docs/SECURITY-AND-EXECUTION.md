@@ -12,6 +12,7 @@ The token must be fine-grained, scoped only to Obsidian-WorkLab-Private, and gra
 
 ## Execution environment
 
+- The runner OS is pinned to Ubuntu 24.04 because the setup-python manifest provides the required Python 3.14.4 x64 build for Ubuntu 24.04; the previous ubuntu-latest run resolved to Ubuntu 26.04, where that exact build was unavailable.
 - Python is pinned to 3.14.4 to match the accepted candidate's recorded runtime.
 - If the exact private candidate contains a root requirements.txt, the runner installs that pinned runtime dependency set.
 - Legacy candidates without requirements.txt use the documented jsonschema==4.25.1 fallback.
